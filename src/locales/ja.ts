@@ -2,8 +2,7 @@ export default {
   app: {
     title: "QR Code Generator",
     subtitle: "Wi-Fi / URL / テキストをすばやく作成",
-    heading: "QRコードを作成",
-    description: "入力すると自動でプレビューを更新します。"
+    heading: "QRコードを作成"
   },
   nav: {
     generator: "作成",
@@ -12,10 +11,6 @@ export default {
   },
   page: {
     updated: "最終更新"
-  },
-  ad: {
-    top: "上部広告スペース",
-    bottom: "下部広告スペース"
   },
   mode: {
     wifi: "Wi-Fi",
@@ -44,16 +39,9 @@ export default {
     hide_password_short: "隠す"
   },
   error: {
-    ssid_required: "SSIDは必須です",
     invalid_url: "無効なURL形式です"
   },
-  notice: {
-    wifi: "SSIDは必須です。パスワードはオープンネットワークの場合は省略可能です。",
-    url: "URLにhttps://を含めてください。省略時は自動で追加されます。",
-    text: "短い文章、メモ、連絡先の補足などをQRコードにできます。"
-  },
   qr: {
-    preview: "QRコードプレビュー",
-    scanning_instruction: "コードをスキャンして接続"
+    preview: "QRコードプレビュー"
   }
 };

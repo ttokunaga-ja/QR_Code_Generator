@@ -2,8 +2,7 @@ export default {
   app: {
     title: "QR Code Generator",
     subtitle: "Fast Wi-Fi / URL / text codes",
-    heading: "Create a QR code",
-    description: "The preview updates automatically as you type."
+    heading: "Create a QR code"
   },
   nav: {
     generator: "Create",
@@ -12,10 +11,6 @@ export default {
   },
   page: {
     updated: "Updated"
-  },
-  ad: {
-    top: "Top ad space",
-    bottom: "Bottom ad space"
   },
   mode: {
     wifi: "Wi-Fi",
@@ -44,16 +39,9 @@ export default {
     hide_password_short: "HIDE"
   },
   error: {
-    ssid_required: "SSID is required",
     invalid_url: "Invalid URL format"
   },
-  notice: {
-    wifi: "SSID is required. Password is optional for open networks.",
-    url: "Include https:// in your URL. It will be added automatically if missing.",
-    text: "Create a QR code from short messages, notes, or extra contact details."
-  },
   qr: {
-    preview: "QR Code Preview",
-    scanning_instruction: "Scan code to connect"
+    preview: "QR Code Preview"
   }
 };

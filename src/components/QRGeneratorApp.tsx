@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import AppBar from '@mui/material/AppBar';
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -15,18 +14,14 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
-import AdUnitsIcon from '@mui/icons-material/AdUnits';
 import DownloadIcon from '@mui/icons-material/Download';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import LanguageIcon from '@mui/icons-material/Language';
-import LinkIcon from '@mui/icons-material/Link';
-import NotesIcon from '@mui/icons-material/Notes';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import SecurityIcon from '@mui/icons-material/Security';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-import WifiIcon from '@mui/icons-material/Wifi';
 import { getDocumentPage, type DocumentPageContent, type DocumentPageKey } from '../content/documentPages';
 import { MarkdownArticle } from './MarkdownArticle';
 import { ModeToggle, type ModeValue } from './ui/ModeToggle';
@@ -47,45 +42,6 @@ function routeFromPath(pathname: string): AppRoute {
   if (normalized === routePaths.policy) return 'policy';
   if (normalized === routePaths.faq) return 'faq';
   return 'generator';
-}
-
-interface AdSlotProps {
-  label: string;
-  size: string;
-}
-
-function AdSlot({ label, size }: AdSlotProps) {
-  return (
-    <Paper
-      component="aside"
-      aria-label={label}
-      sx={{
-        width: '100%',
-        maxWidth: { xs: 320, sm: 728 },
-        height: { xs: 84, sm: 96 },
-        mx: 'auto',
-        alignSelf: 'center',
-        boxSizing: 'border-box',
-        border: '1px dashed',
-        borderColor: 'divider',
-        backgroundColor: 'color-mix(in srgb, var(--mui-palette-background-paper) 74%, transparent)',
-        p: 2,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        overflow: 'hidden',
-      }}
-    >
-      <Stack spacing={0.5} alignItems="center">
-        <AdUnitsIcon sx={{ color: 'text.secondary', fontSize: 22 }} />
-        <Typography sx={{ color: 'text.secondary', fontSize: 12, fontWeight: 800 }}>
-          {label}
-        </Typography>
-        <Typography sx={{ color: 'text.secondary', fontSize: 12 }}>{size}</Typography>
-      </Stack>
-    </Paper>
-  );
 }
 
 interface HeaderNavButtonProps {
@@ -180,7 +136,6 @@ export function QRGeneratorApp() {
   const [password, setPassword] = useState('');
   const [url, setUrl] = useState('');
   const [text, setText] = useState('');
-  const [ssidError, setSsidError] = useState('');
   const [urlError, setUrlError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -207,11 +162,8 @@ export function QRGeneratorApp() {
   }, [activeLocale, documentPage, t]);
 
   useEffect(() => {
-    if (mode === 'wifi') {
-      if (ssid.trim()) {
-        setSsidError('');
-        generateWiFiQR();
-      }
+    if (mode === 'wifi' && ssid.trim()) {
+      generateWiFiQR();
     } else if (mode === 'url' && url.trim()) {
       setUrlError('');
       generateURLQR();
@@ -267,13 +219,6 @@ export function QRGeneratorApp() {
   };
 
   const generateWiFiQR = () => {
-    if (!ssid.trim()) {
-      setSsidError(t('error.ssid_required'));
-      return;
-    }
-
-    setSsidError('');
-
     const encryption = password ? 'WPA' : 'nopass';
     void renderQRCode(`WIFI:T:${encryption};S:${ssid};P:${password};H:false;;`);
   };
@@ -323,7 +268,6 @@ export function QRGeneratorApp() {
 
   const handleModeChange = (newMode: QRMode) => {
     setMode(newMode);
-    setSsidError('');
     setUrlError('');
   };
 
@@ -336,7 +280,6 @@ export function QRGeneratorApp() {
   const hasTextInput = mode === 'text' && Boolean(trimmedText);
   const shouldShowQR = hasWifiInput || hasUrlInput || hasTextInput;
   const canTogglePassword = Boolean(trimmedPassword);
-  const previewSide = isMobile ? 256 : 320;
 
   const passwordIcon = showPassword ? (
     <VisibilityOffIcon sx={{ fontSize: 18 }} />
@@ -363,9 +306,6 @@ export function QRGeneratorApp() {
           <Box sx={{ maxWidth: 640 }}>
             <Typography component="h1" variant="h4" sx={{ fontSize: { xs: 26, sm: 34 } }}>
               {t('app.heading')}
-            </Typography>
-            <Typography sx={{ color: 'text.secondary', mt: 0.75, fontSize: 14 }}>
-              {t('app.description')}
             </Typography>
           </Box>
         </Stack>
@@ -400,7 +340,6 @@ export function QRGeneratorApp() {
                   required
                   value={ssid}
                   onChange={setSsid}
-                  error={ssidError}
                 />
                 <TextInput
                   id="password-input"
@@ -417,70 +356,27 @@ export function QRGeneratorApp() {
                     canTogglePassword ? () => setShowPassword((prev) => !prev) : undefined
                   }
                 />
-                <Alert
-                  severity="info"
-                  icon={<WifiIcon fontSize="inherit" />}
-                  sx={{
-                    borderRadius: 2,
-                    backgroundColor:
-                      'color-mix(in srgb, var(--mui-palette-primary-main) 10%, transparent)',
-                    color: 'text.secondary',
-                    '& .MuiAlert-icon': { color: 'primary.main' },
-                  }}
-                >
-                  {t('notice.wifi')}
-                </Alert>
               </Stack>
             ) : mode === 'url' ? (
-              <Stack spacing={2}>
-                <TextInput
-                  id="url-input"
-                  label={t('label.url')}
-                  placeholder={t('placeholder.url')}
-                  value={url}
-                  onChange={setUrl}
-                  error={urlError}
-                />
-                <Alert
-                  severity="info"
-                  icon={<LinkIcon fontSize="inherit" />}
-                  sx={{
-                    borderRadius: 2,
-                    backgroundColor:
-                      'color-mix(in srgb, var(--mui-palette-secondary-main) 10%, transparent)',
-                    color: 'text.secondary',
-                    '& .MuiAlert-icon': { color: 'secondary.main' },
-                  }}
-                >
-                  {t('notice.url')}
-                </Alert>
-              </Stack>
+              <TextInput
+                id="url-input"
+                label={t('label.url')}
+                placeholder={t('placeholder.url')}
+                value={url}
+                onChange={setUrl}
+                error={urlError}
+              />
             ) : (
-              <Stack spacing={2}>
-                <TextInput
-                  id="text-input"
-                  label={t('label.text')}
-                  placeholder={t('placeholder.text')}
-                  value={text}
-                  onChange={setText}
-                  multiline
-                  minRows={4}
-                  maxRows={8}
-                />
-                <Alert
-                  severity="info"
-                  icon={<NotesIcon fontSize="inherit" />}
-                  sx={{
-                    borderRadius: 2,
-                    backgroundColor:
-                      'color-mix(in srgb, var(--mui-palette-primary-main) 10%, transparent)',
-                    color: 'text.secondary',
-                    '& .MuiAlert-icon': { color: 'primary.main' },
-                  }}
-                >
-                  {t('notice.text')}
-                </Alert>
-              </Stack>
+              <TextInput
+                id="text-input"
+                label={t('label.text')}
+                placeholder={t('placeholder.text')}
+                value={text}
+                onChange={setText}
+                multiline
+                minRows={4}
+                maxRows={8}
+              />
             )}
 
             <PrimaryButton onClick={downloadQR} disabled={!shouldShowQR}>
@@ -508,8 +404,8 @@ export function QRGeneratorApp() {
           >
             <Box
               sx={{
-                width: previewSide,
-                height: previewSide,
+                width: qrSize,
+                height: qrSize,
                 maxWidth: '100%',
                 display: 'flex',
                 alignItems: 'center',
@@ -549,9 +445,6 @@ export function QRGeneratorApp() {
                   </Box>
                   <Typography sx={{ fontSize: 13, color: '#172326', fontWeight: 800 }}>
                     {t('qr.preview')}
-                  </Typography>
-                  <Typography sx={{ fontSize: 12, color: '#657174' }}>
-                    {isMobile ? '256 x 256px' : '320 x 320px'}
                   </Typography>
                 </Stack>
               )}
@@ -620,17 +513,6 @@ export function QRGeneratorApp() {
                   >
                     {t('app.title')}
                   </Typography>
-                  <Typography
-                    component="div"
-                    sx={{
-                      color: 'text.secondary',
-                      display: { xs: 'none', sm: 'block' },
-                      fontSize: 12,
-                      fontWeight: 700,
-                    }}
-                  >
-                    {t('app.subtitle')}
-                  </Typography>
                 </Box>
               </Stack>
             </ButtonBase>
@@ -686,9 +568,7 @@ export function QRGeneratorApp() {
       </AppBar>
 
       <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 } }}>
-        <Stack spacing={3} sx={{ width: '100%', maxWidth: 960, mx: 'auto' }}>
-          <AdSlot label={t('ad.top')} size={isMobile ? '320 x 80' : '728 x 90'} />
-
+        <Box sx={{ width: '100%', maxWidth: 960, mx: 'auto' }}>
           {documentPage && documentPageKey ? (
             <DocumentPageView
               page={documentPage}
@@ -697,9 +577,7 @@ export function QRGeneratorApp() {
           ) : (
             generatorPanel
           )}
-
-          <AdSlot label={t('ad.bottom')} size={isMobile ? '320 x 80' : '728 x 90'} />
-        </Stack>
+        </Box>
       </Container>
     </Box>
   );
