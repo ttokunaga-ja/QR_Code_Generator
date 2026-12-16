@@ -1,3 +1,4 @@
+import { AdSlot } from "../AdSlot";
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import AppBar from '@mui/material/AppBar';
@@ -93,9 +94,10 @@ function HeaderNavButton({ active, icon, label, href, onClick }: HeaderNavButton
 interface DocumentPageViewProps {
   page: DocumentPageContent;
   updatedLabel: string;
+  showAd: boolean;
 }
 
-function DocumentPageView({ page, updatedLabel }: DocumentPageViewProps) {
+function DocumentPageView({ page, updatedLabel, showAd }: DocumentPageViewProps) {
   return (
     <Paper
       component="main"
@@ -121,6 +123,7 @@ function DocumentPageView({ page, updatedLabel }: DocumentPageViewProps) {
 
         <Divider />
         <MarkdownArticle markdown={page.body} />
+        {showAd && <AdSlot />}
       </Stack>
     </Paper>
   );
@@ -573,6 +576,7 @@ export function QRGeneratorApp() {
             <DocumentPageView
               page={documentPage}
               updatedLabel={t('page.updated')}
+              showAd={documentPageKey === 'faq'}
             />
           ) : (
             generatorPanel

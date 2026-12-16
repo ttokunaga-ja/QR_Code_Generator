@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+        env:
+          VITE_ADSENSE_SLOT: ${{ vars.VITE_ADSENSE_SLOT }}
       - run: echo "$GITHUB_SHA" > build/revision.txt
       - run: node_modules/.bin/cf deploy build --dry-run
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
