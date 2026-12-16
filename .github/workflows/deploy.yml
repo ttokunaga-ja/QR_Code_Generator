@@ -69,8 +69,8 @@ jobs:
         run: |
           for _ in {1..12}; do
             if [ "$(curl -fsS --max-time 10 "$SITE/revision.txt?$GITHUB_SHA")" = "$GITHUB_SHA" ]; then
-              for route in / /faq/; do
-                curl -fsSL --max-time 15 "$SITE$route" -o page.html
+              for route in / /faq/ /policy/; do
+                curl -fsSL --retry 4 --retry-delay 3 --max-time 15 "$SITE$route" -o page.html
                 grep -qi '<html' page.html
               done
               exit 0
