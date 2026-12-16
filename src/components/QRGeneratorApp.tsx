@@ -94,10 +94,9 @@ function HeaderNavButton({ active, icon, label, href, onClick }: HeaderNavButton
 interface DocumentPageViewProps {
   page: DocumentPageContent;
   updatedLabel: string;
-  showAd: boolean;
 }
 
-function DocumentPageView({ page, updatedLabel, showAd }: DocumentPageViewProps) {
+function DocumentPageView({ page, updatedLabel }: DocumentPageViewProps) {
   return (
     <Paper
       component="main"
@@ -123,7 +122,6 @@ function DocumentPageView({ page, updatedLabel, showAd }: DocumentPageViewProps)
 
         <Divider />
         <MarkdownArticle markdown={page.body} />
-        {showAd && <AdSlot />}
       </Stack>
     </Paper>
   );
@@ -576,10 +574,12 @@ export function QRGeneratorApp() {
             <DocumentPageView
               page={documentPage}
               updatedLabel={t('page.updated')}
-              showAd={documentPageKey === 'faq'}
             />
           ) : (
-            generatorPanel
+            <>
+              {generatorPanel}
+              <AdSlot />
+            </>
           )}
         </Box>
       </Container>
