@@ -1,10 +1,10 @@
 import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { seoPlugin } from './seo.config';
+import { seoPlugin } from './seo.config.ts';
 
 export default defineConfig({
-  // Absolute base so hashed asset URLs survive the Cloudflare Pages SPA
+  // Absolute base so hashed asset URLs survive the Cloudflare Workers SPA
   // fallback (/* -> /index.html) even on deep paths.
   base: '/',
   plugins: [
@@ -20,20 +20,22 @@ export default defineConfig({
   resolve: {
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
   build: {
     target: 'esnext',
     outDir: 'build',
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // Split rarely-changing vendor code into its own long-lived cache
         // entry so app-only deploys don't bust the (large) MUI/React chunk.
-        manualChunks: {
-          react: ['react', 'react-dom'],
-          mui: ['@mui/material', '@mui/icons-material', '@emotion/react', '@emotion/styled'],
-          i18n: ['i18next', 'react-i18next'],
+        codeSplitting: {
+          groups: [
+            { name: "mui", test: /[\\/]node_modules[\\/](@mui|@emotion)[\\/]/ },
+            { name: "react", test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: "i18n", test: /[\\/]node_modules[\\/](i18next|react-i18next)[\\/]/ },
+          ],
         },
       },
     },

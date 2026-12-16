@@ -27,7 +27,7 @@ Wi-Fi・URL・テキストの QR コードをブラウザだけで無料生成�
 
 - Frontend: React, TypeScript, Vite, MUI
 - Backend: なし（完全クライアントサイド）
-- Hosting: Cloudflare Pages
+- Hosting: Cloudflare Workers
 
 ## Notes for AI Agents
 

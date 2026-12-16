@@ -1,12 +1,12 @@
 # Wi-Fi / URL / Text QR Code Generator
 
-React + TypeScript + Vite + MUI で Wi-Fi／URL／テキストの QR コードを生成する、**完全クライアントサイド**のシングルページアプリです。入力情報（SSID・パスワード・URL・テキスト）はブラウザ内でのみ処理され、サーバーへ送信されません。ホスティングは **Cloudflare Pages** の静的配信を本番とします。
+React + TypeScript + Vite + MUI で Wi-Fi／URL／テキストの QR コードを生成する、**完全クライアントサイド**のシングルページアプリです。入力情報（SSID・パスワード・URL・テキスト）はブラウザ内でのみ処理され、サーバーへ送信されません。ホスティングは **Cloudflare Workers** の静的配信を本番とします。
 
 ## ミニマル構成ポリシー
 - フロントエンドのみのリポジトリ。QR 生成はブラウザ内で完結し、バックエンドAPIは持たない。
-- アプリ本体はリポジトリルートに配置し、Cloudflare Pages からそのままビルドできる構成にする。
+- アプリ本体はリポジトリルートに配置し、Cloudflare Workers からそのままビルドできる構成にする。
 - UI は MUI（Emotion）で構築。スタイルは [`src/lib/theme.ts`](src/lib/theme.ts) のテーマに一元化。
-- 静的配信とSPAルーティングは Cloudflare Pages の標準挙動を利用し、キャッシュ／セキュリティヘッダは `_headers` で宣言。
+- 静的配信とSPAルーティングは Cloudflare Workers の標準挙動を利用し、キャッシュ／セキュリティヘッダは `_headers` で宣言。
 - ドキュメントは README のみに集約。
 
 ## ディレクトリ構成
@@ -31,7 +31,7 @@ React + TypeScript + Vite + MUI で Wi-Fi／URL／テキストの QR コード�
 ├── package*.json
 ├── tsconfig.json
 ├── vite.config.ts
-├── .nvmrc                     # Node 20
+├── .nvmrc                     # Node 24
 └── build/                     # vite build の出力（未コミット）
 ```
 
@@ -44,7 +44,7 @@ React + TypeScript + Vite + MUI で Wi-Fi／URL／テキストの QR コード�
 
 ヘッダ要素（title 等）の編集は [`seo.config.ts`](seo.config.ts) の `routes` を変更する。本番ドメインは同ファイルの `SITE_URL`（`https://qr.takumi-tokunaga.com`）。ナビゲーションは実 `<a href>` でクローラが辿れ、クリック時のみ SPA ルーティングに切り替わる。
 
-> 補足: ローカルの `vite preview` は `/faq` を SPA フォールバックでルート `index.html` に解決するため、プリレンダリングされた `/faq/index.html` を確認するには `/faq/` を開く。Cloudflare Pages は静的ファイルを優先するため本番では `/faq` がそのまま `/faq/index.html` を配信する。
+> 補足: ローカルの `vite preview` は `/faq` を SPA フォールバックでルート `index.html` に解決するため、プリレンダリングされた `/faq/index.html` を確認するには `/faq/` を開く。Cloudflare Workers は静的ファイルを優先するため本番では `/faq` がそのまま `/faq/index.html` を配信する。
 
 ## ローカル開発
 ```bash
@@ -58,27 +58,13 @@ npm run typecheck
 npm run build         # 出力: build
 ```
 
-## Cloudflare Pages デプロイ（Git 連携・自動デプロイ）
-GitHub リポジトリを Cloudflare Pages に接続し、push ごとに自動ビルド・本番反映、PR ごとにプレビューURL を発行します。
+## Cloudflare Workers
 
-ダッシュボード（**Workers & Pages → Create → Pages → Connect to Git**）の設定：
-
-| 項目 | 値 |
-| --- | --- |
-| Production branch | `main` |
-| Framework preset | None（Vite） |
-| Root directory (Build configurations → Advanced) | 空欄（リポジトリルート） |
-| Build command | `npm run build` |
-| Build output directory | `build` |
-| 環境変数 | `NODE_VERSION = 20`（`.nvmrc` でも指定済み） |
-
-接続後は `main` への push が本番デプロイ、その他ブランチ／PR がプレビューデプロイになります。`_headers` はビルド出力（`build/`）に含まれ、Cloudflare Pages が自動的に適用します。
-
-### 配信ポリシー（`public/`）
-- `_headers`:
-  - `/assets/*` … ハッシュ付きアセットを `immutable` で長期キャッシュ。
-  - `/index.html` … `no-store` で常に最新を取得（新しいアセットURLを確実に反映）。
-  - `/*` … CSP・`X-Frame-Options: DENY`・`X-Content-Type-Options`・`Referrer-Policy`・`Permissions-Policy` を付与。
+`main` への push または `gh workflow run deploy.yml --ref main` で本番を更新します。
+GitHub Actions は Node.js 24 で `npm ci`、型検査、`npm run build` を実行し、
+`cf deploy build --dry-run` で検証した成果物を `cf deploy --prebuilt` で配信します。
+Worker は `qr-code-generator`、公開先は https://qr.takumi-tokunaga.com/ です。
+production 環境に `CLOUDFLARE_ACCOUNT_ID` と `CLOUDFLARE_API_TOKEN` を設定します。
 
 ## 検証ログ
 最新のルート配置構成で、以下を確認済みです。
