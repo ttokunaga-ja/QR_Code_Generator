@@ -316,7 +316,7 @@ export function QRGeneratorApp() {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) 352px' },
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 352px' },
             gap: { xs: 3, md: 4 },
             alignItems: 'start',
           }}
@@ -396,7 +396,7 @@ export function QRGeneratorApp() {
               mx: 'auto',
               width: '100%',
               maxWidth: 352,
-              minHeight: { xs: 318, sm: 376 },
+              gridTemplateColumns: 'minmax(0, 1fr)',
               p: 2,
               display: 'grid',
               placeItems: 'center',
@@ -406,7 +406,7 @@ export function QRGeneratorApp() {
             <Box
               sx={{
                 width: qrSize,
-                height: qrSize,
+                aspectRatio: '1',
                 maxWidth: '100%',
                 display: 'flex',
                 alignItems: 'center',
@@ -418,7 +418,7 @@ export function QRGeneratorApp() {
                   component="canvas"
                   ref={canvasRef}
                   aria-label={t('qr.preview')}
-                  sx={{ width: '100%', height: '100%' }}
+                  sx={{ maxWidth: '100%', maxHeight: '100%' }}
                 />
               ) : (
                 <Stack

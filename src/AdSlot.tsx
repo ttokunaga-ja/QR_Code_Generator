@@ -27,10 +27,18 @@ export function AdSlot() {
       ref={unit}
       className="adsbygoogle"
       aria-label="広告"
-      sx={{ display: "block", mt: 6, width: "100%", '&[data-ad-status="unfilled"]': { display: "none !important" } }}
+      sx={{
+        display: "block",
+        mt: 6,
+        mx: "auto",
+        textAlign: "center",
+        width: "100%",
+        "& iframe": { display: "block", mx: "auto" },
+        '&[data-ad-status="unfilled"]': { display: "none !important" }
+      }}
       data-ad-client={client}
       data-ad-slot={slot}
-      data-ad-format="horizontal"
+      data-ad-format="auto"
       data-full-width-responsive="true"
     />
   );
