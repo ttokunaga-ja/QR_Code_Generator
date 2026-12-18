@@ -7,8 +7,8 @@ Wi-Fi・URL・テキストの QR コードをブラウザだけで無料生成�
 ## Important Pages
 
 - [QR Code Generator (Home)](https://qr.takumi-tokunaga.com/)
-- [FAQ](https://qr.takumi-tokunaga.com/faq)
-- [Privacy & Security](https://qr.takumi-tokunaga.com/policy)
+- [FAQ](https://qr.takumi-tokunaga.com/faq/)
+- [Privacy & Security](https://qr.takumi-tokunaga.com/policy/)
 
 ## Markdown Mirrors (AI-readable)
 

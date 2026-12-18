@@ -9,9 +9,9 @@
   Cache-Control: no-store, must-revalidate
 /
   Cache-Control: no-store, must-revalidate
-/faq
+/faq/
   Cache-Control: no-store, must-revalidate
-/policy
+/policy/
   Cache-Control: no-store, must-revalidate
 
 # Markdown Return: AI-readable mirrors of the doc pages. Served as markdown,
@@ -19,11 +19,11 @@
 /faq.md
   Content-Type: text/markdown; charset=utf-8
   X-Robots-Tag: noindex
-  Link: <https://qr.takumi-tokunaga.com/faq>; rel="canonical"
+  Link: <https://qr.takumi-tokunaga.com/faq/>; rel="canonical"
 /policy.md
   Content-Type: text/markdown; charset=utf-8
   X-Robots-Tag: noindex
-  Link: <https://qr.takumi-tokunaga.com/policy>; rel="canonical"
+  Link: <https://qr.takumi-tokunaga.com/policy/>; rel="canonical"
 
 # Social/share image and favicon — not content-hashed, so cache for a week.
 /og/*

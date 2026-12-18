@@ -34,12 +34,12 @@ type AppRoute = 'generator' | DocumentPageKey;
 
 const routePaths: Record<AppRoute, string> = {
   generator: '/',
-  policy: '/policy',
-  faq: '/faq',
+  policy: '/policy/',
+  faq: '/faq/',
 };
 
 function routeFromPath(pathname: string): AppRoute {
-  const normalized = pathname.replace(/\/+$/u, '') || '/';
+  const normalized = pathname.replace(/\/+$/u, '') + '/';
   if (normalized === routePaths.policy) return 'policy';
   if (normalized === routePaths.faq) return 'faq';
   return 'generator';
@@ -162,6 +162,8 @@ export function QRGeneratorApp() {
       : `${t('app.title')} | ${t('app.subtitle')}`;
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonical) canonical.href = new URL(routePaths[route], canonical.href).href;
+    const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (canonical && ogUrl) ogUrl.content = canonical.href;
     const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (description) description.content = documentPage?.description ?? t('app.subtitle');
   }, [activeLocale, documentPage, route, t]);

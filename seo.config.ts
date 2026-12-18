@@ -67,7 +67,7 @@ export const routes: RouteSeo[] = [
   },
   {
     out: 'faq/index.html',
-    path: '/faq',
+    path: '/faq/',
     title: `よくある質問（FAQ） | ${APP_NAME}`,
     description:
       'QR Code Generator の使い方、入力したWi-Fiパスワードがサーバーに送信されないか、ダウンロード形式など、よくある質問に回答します。',
@@ -76,7 +76,7 @@ export const routes: RouteSeo[] = [
   },
   {
     out: 'policy/index.html',
-    path: '/policy',
+    path: '/policy/',
     title: `安心して使うために（プライバシー・セキュリティ） | ${APP_NAME}`,
     description:
       'QR Code Generator は入力内容を端末内だけで処理し、サーバーへ送信しません。データの扱いと、QRコードを共有するときの注意点をまとめています。',
@@ -87,8 +87,8 @@ export const routes: RouteSeo[] = [
 
 /** AI-readable Markdown mirrors, generated from the existing content sources. */
 const markdownReturns = [
-  { src: 'content/ja/faq.md', out: 'faq.md', canonical: '/faq' },
-  { src: 'content/ja/security-policy.md', out: 'policy.md', canonical: '/policy' },
+  { src: 'content/ja/faq.md', out: 'faq.md', canonical: '/faq/' },
+  { src: 'content/ja/security-policy.md', out: 'policy.md', canonical: '/policy/' },
 ];
 
 const SEO_START = '<!--seo:start-->';
@@ -103,7 +103,7 @@ function escapeHtml(value: string): string {
 }
 
 function canonicalUrl(routePath: string): string {
-  return `${SITE_URL}${routePath === '/' ? '/' : routePath}`;
+  return SITE_URL + routePath;
 }
 
 function headFor(route: RouteSeo): string {
@@ -182,19 +182,30 @@ export function seoPlugin(): Plugin {
       const indexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
       const seoBlock = new RegExp(`${SEO_START}[\\s\\S]*?${SEO_END}`, 'u');
 
-      // Pre-render the remaining routes by swapping just the SEO head block.
+      const urls = routes.map(route => `  <url><loc>${canonicalUrl(route.path)}</loc></url>`);
+      fs.writeFileSync(path.join(outPath, 'sitemap.xml'),
+        ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, '</urlset>', ''].join('\n'));
+
+      // Render the same Japanese document for clients without JavaScript.
       for (const route of routes.slice(1)) {
-        const html = indexHtml.replace(seoBlock, headFor(route));
+        const mirror = markdownReturns.find(item => item.canonical === route.path);
+        if (!mirror) throw new Error('Missing document for ' + route.path);
+        const raw = fs.readFileSync(path.resolve(root, mirror.src), 'utf8');
+        const body = toMarkdownReturn(raw).split(/\n\n+/u).map(block => {
+          const text = escapeHtml(block).replace(/`([^`]+)`/gu, '<code>$1</code>');
+          if (text.startsWith('# ')) return '<h1>' + text.slice(2) + '</h1>';
+          if (text.startsWith('## ')) return '<h2>' + text.slice(3) + '</h2>';
+          if (text.startsWith('- ')) return '<ul><li>' + text.slice(2).split('\n- ').join('</li><li>') + '</li></ul>';
+          return '<p>' + text + '</p>';
+        }).join('\n');
+        const html = indexHtml.replace(seoBlock, headFor(route)).replace(
+          /<noscript>[\s\S]*?<\/noscript>/u, () => '<main><a href="/">QR Code Generator</a>' + body + '</main>');
+        fs.writeFileSync(path.join(outPath, mirror.out), toMarkdownReturn(raw));
         const dest = path.join(outPath, route.out);
         fs.mkdirSync(path.dirname(dest), { recursive: true });
         fs.writeFileSync(dest, html);
       }
 
-      // Markdown Return: AI-readable mirrors of the doc pages.
-      for (const mirror of markdownReturns) {
-        const raw = fs.readFileSync(path.resolve(root, mirror.src), 'utf8');
-        fs.writeFileSync(path.join(outPath, mirror.out), toMarkdownReturn(raw));
-      }
     },
   };
 }

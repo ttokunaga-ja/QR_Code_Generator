@@ -16,7 +16,6 @@ React + TypeScript + Vite + MUI で Wi-Fi／URL／テキストの QR コード�
 ├── public/
 │   ├── _headers               # キャッシュ + セキュリティ (CSP 等) ヘッダ
 │   ├── robots.txt             # クローラ許可 + sitemap 参照
-│   ├── sitemap.xml            # / · /faq · /policy
 │   ├── llms.txt               # AI エージェント向けサイト案内
 │   ├── favicon.svg            # ブランドファビコン
 │   └── og/                    # OGP 画像
@@ -36,15 +35,15 @@ React + TypeScript + Vite + MUI で Wi-Fi／URL／テキストの QR コード�
 ```
 
 ## SEO / AI 検索対応
-完全クライアントサイド SPA は初期 HTML に本文を持たないため、OGP スクレイパや JS を実行しない AI クローラに情報が届かない。これを補うため、[`seo.config.ts`](seo.config.ts) の Vite プラグインがビルド時に以下を生成する。
+[`seo.config.ts`](seo.config.ts) の Vite プラグインがビルド時に以下を生成する。
 
-- **ルート別の静的 `<head>`**: `/`・`/faq`・`/policy` ごとに `title` / `meta description` / `canonical` / OGP / Twitter Card / JSON-LD（`WebSite` + `WebApplication`）を埋め込み、`build/faq/index.html`・`build/policy/index.html` をプリレンダリング出力する。
+- 公開ルートから sitemap.xml を生成し、案内ページには日本語の本文を埋め込む。
+- **ルート別の静的 `<head>`**: `/`・`/faq/`・`/policy/` ごとに `title` / `meta description` / `canonical` / OGP / Twitter Card / JSON-LD（`WebSite` + `WebApplication`）を埋め込み、`build/faq/index.html`・`build/policy/index.html` をプリレンダリング出力する。
 - **Markdown Return**: `content/ja/*.md` から `/faq.md`・`/policy.md` を生成（重複定義なし）。`_headers` で `X-Robots-Tag: noindex` と canonical を付与し、検索インデックスからは除外しつつ AI からは読めるようにする。
-- **静的アセット**: `public/robots.txt`・`public/sitemap.xml`・`public/llms.txt`・`public/favicon.svg`・`public/og/qr-code-generator.png`。
+- **静的アセット**: `public/robots.txt`・`public/llms.txt`・`public/favicon.svg`・`public/og/qr-code-generator.png`。
 
 ヘッダ要素（title 等）の編集は [`seo.config.ts`](seo.config.ts) の `routes` を変更する。本番ドメインは同ファイルの `SITE_URL`（`https://qr.takumi-tokunaga.com`）。ナビゲーションは実 `<a href>` でクローラが辿れ、クリック時のみ SPA ルーティングに切り替わる。
 
-> 補足: ローカルの `vite preview` は `/faq` を SPA フォールバックでルート `index.html` に解決するため、プリレンダリングされた `/faq/index.html` を確認するには `/faq/` を開く。Cloudflare Workers は静的ファイルを優先するため本番では `/faq` がそのまま `/faq/index.html` を配信する。
 
 ## ローカル開発
 ```bash
