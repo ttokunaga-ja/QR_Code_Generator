@@ -74,4 +74,4 @@ production 環境に `CLOUDFLARE_ACCOUNT_ID` と `CLOUDFLARE_API_TOKEN` を設�
 
 ## AdSense
 
-トップの QR 生成エリア下部の手動広告枠は GitHub のリポジトリ変数 `VITE_ADSENSE_SLOT` に発行済みの10桁のユニット ID を登録し、再デプロイすると有効になります。未設定時は枠も広告スクリプトも読み込みません。
+GitHub のリポジトリ変数 `VITE_ADSENSE_SLOT` は生成エリア下部の非表示枠を識別します。入力情報を扱うページでは、ID を設定しても広告や同意管理用のスクリプトを読み込みません。

@@ -160,7 +160,11 @@ export function QRGeneratorApp() {
     document.title = documentPage
       ? `${documentPage.title} | ${t('app.title')}`
       : `${t('app.title')} | ${t('app.subtitle')}`;
-  }, [activeLocale, documentPage, t]);
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = new URL(routePaths[route], canonical.href).href;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = documentPage?.description ?? t('app.subtitle');
+  }, [activeLocale, documentPage, route, t]);
 
   useEffect(() => {
     if (mode === 'wifi' && ssid.trim()) {
